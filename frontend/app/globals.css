@@ -1,26 +1,21 @@
+/* frontend/app/globals.css */
 @import "tailwindcss";
+
+@theme {
+  --color-primary-k: #294a8f;    /* El azul de tu paleta */
+  --color-dark: #0a111a;         /* El negro para los textos */
+  --color-soft-lavender: #d8d0e7; /* El lila de Style K-Us */
+  --color-secondary-k: #f4f4f5;  /* Gris claro para fondos */
+  --color-soft-lavender: #d8d0e7; /* El color lila de tu diseño */
+  --color-dark: #0a111a;          /* El negro para contraste */
+}
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --foreground: #1a1a1a;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }

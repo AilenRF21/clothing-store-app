@@ -1,19 +1,30 @@
-import { Controller, Get, Post, Body, Patch, Param } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Query } from '@nestjs/common';
 import { ProductsService } from './products.service';
 
 @Controller('products')
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
-  // ESTA ES LA RUTA QUE TE FALTA
   @Post()
   async create(@Body() createProductDto: any) {
     return this.productsService.create(createProductDto);
   }
 
+  // MODIFICAMOS ESTE GET PARA SOPORTAR BÚSQUEDAS
   @Get()
-  async findAll() {
+  async findAll(@Query('search') search?: string) {
+    // Si hay un término de búsqueda, usamos la función nueva
+    if (search) {
+      return this.productsService.findAll(search);
+    }
+    // Si no, devolvemos todos los disponibles como siempre
     return this.productsService.findAllAvailable();
+  }
+
+  // NUEVA RUTA PARA EL CARRUSEL DE LA LANDING
+  @Get('featured')
+  async findFeatured() {
+    return this.productsService.findFeatured();
   }
 
   @Patch(':id/sell')

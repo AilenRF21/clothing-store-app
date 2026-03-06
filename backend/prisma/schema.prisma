@@ -86,3 +86,13 @@ enum OrderStatus {
   PAID       // Venta confirmada
   CANCELLED  // No se concretó
 }
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  name        String
+  price       Float
+  category    String
+  image       String?
+  isFeatured  Boolean  @default(false) // Este es el "tilde" del panel
+  position    Int      @default(0)     // Para el orden (1º, 2º, 3º...)
+}

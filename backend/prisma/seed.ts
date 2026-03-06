@@ -2,39 +2,39 @@ import { PrismaClient } from '@prisma/client'
 const prisma = new PrismaClient()
 
 async function main() {
-  console.log('🌱 Iniciando carga de datos para Vintage Patricia...')
+  console.log('🌱 Iniciando carga de datos para Style K-Us...')
 
-  // 1. Crear Categoría (Usamos una técnica que evita la validación de transacciones de Prisma)
+  // 1. Crear Categoría
   const catName = "American Vintage"
   let category = await prisma.category.findFirst({ where: { name: catName } })
   
   if (!category) {
-    // Usamos el método nativo de Mongo a través de Prisma para saltar el error P2031
+    // Usamos el método nativo de Mongo para evitar errores de réplica en local
     await prisma.$runCommandRaw({
       insert: "Category",
       documents: [{ name: catName }]
     })
     category = await prisma.category.findFirst({ where: { name: catName } })
-    console.log('✅ Categoría creada')
+    console.log('✅ Categoría creada');
   }
 
-  // 2. Crear tu usuario Admin
-  const username = "ailen_admin"
-  const userExists = await prisma.user.findFirst({ where: { username } })
+  // 2. Crear tu usuario Admin (Cambiado de username a email para que coincida con tu Schema)
+  const email = "admin@stylekus.com"
+  const userExists = await prisma.user.findFirst({ where: { email } })
   
   if (!userExists) {
     await prisma.$runCommandRaw({
       insert: "User",
       documents: [{ 
-        username: username, 
-        password: "password_segura_123", 
+        email: email, 
+        password: "password_segura_123", // Acordate de cambiarla después
         role: "ADMIN" 
       }]
     })
-    console.log('✅ Usuario Admin creado')
+    console.log('✅ Usuario Admin creado con email:', email)
   }
 
-  console.log('🚀 ¡Proceso terminado! Ya tenés tu acceso y categorías listas.')
+  console.log('🚀 ¡Proceso terminado! Ya podés ver Style K-Us funcionando.')
 }
 
 main()

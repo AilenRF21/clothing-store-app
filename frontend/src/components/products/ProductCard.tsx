@@ -1,16 +1,38 @@
-export default function ProductCard({ name, price, category }: any) {
+// src/components/products/ProductCard.tsx
+
+interface Product {
+  id: string;
+  name: string;
+  price: number;
+  imageUrl: string;
+  category: string;
+}
+
+export default function ProductCard({ product }: { product: Product }) {
   return (
-    <div className="group cursor-pointer">
-      <div className="aspect-[3/4] w-full bg-gray-100 rounded-sm overflow-hidden relative">
-        {/* Aquí irá la imagen de la prenda más adelante */}
-        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors" />
-      </div>
-      <div className="mt-4 flex justify-between items-start">
-        <div>
-          <h3 className="text-sm font-medium text-gray-900">{name}</h3>
-          <p className="text-xs text-gray-500 uppercase mt-1">{category}</p>
+    <div className="bg-[#2A2727] rounded-3xl overflow-hidden shadow-2xl border border-white/5 group transition-all hover:border-[#C7B9E5]/50 mx-auto max-w-sm">
+      <div className="aspect-[4/5] relative overflow-hidden">
+        {/* Imagen de la prenda vintage */}
+        <img 
+          src={product.imageUrl || "https://via.placeholder.com/400x500?text=Vintage+Patricia"} 
+          alt={product.name}
+          className="object-cover w-full h-full group-hover:scale-110 transition-transform duration-500"
+        />
+        <div className="absolute top-4 left-4 bg-[#9B9AD1] text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest">
+          {product.category || "Exclusivo"}
         </div>
-        <p className="text-sm font-bold text-gray-900">${price}</p>
+      </div>
+      
+      <div className="p-8 flex justify-between items-end">
+        <div>
+          <h3 className="text-xl font-bold text-white mb-2 uppercase tracking-tighter">
+            {product.name}
+          </h3>
+          <p className="text-[#C7B9E5] font-light italic text-sm">Selección Curada</p>
+        </div>
+        <p className="text-2xl font-black text-white">
+          ${product.price?.toLocaleString('es-AR')}
+        </p>
       </div>
     </div>
   );
