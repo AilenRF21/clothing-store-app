@@ -7,77 +7,16 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  email     String   @unique
-  password  String
-  name      String?
-  role      Role     @default(CUSTOMER) // Para diferenciar tu acceso del de un cliente
-  orders    Order[]
-  createdAt DateTime @default(now())
-}
-
 enum Role {
   ADMIN
   CUSTOMER
 }
 
-model Product {
-  id          String   @id @default(auto()) @map("_id") @db.ObjectId
-  title       String
-  description String?
-  brand       String?  // Ej: Nike, Adidas, Levi's
-  size        String   // Ej: L, 42, XL
-  condition   Condition @default(EXCELLENT)
-  
-  // Precios para el cálculo de rentabilidad
-  price       Float    // Precio de venta al público
-  costPrice   Float    // Lo que te costó a vos (para tu ganancia neta)
-  
-  images      String[] // URLs de las fotos (Cloudinary/S3)
-  stock       Int      @default(1)
-  
-  categoryId  String   @db.ObjectId
-  category    Category @relation(fields: [categoryId], references: [id])
-  
-  orders      Order[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-}
-
 enum Condition {
-  NEW          // Con etiqueta
-  EXCELLENT    // Como nuevo
-  VERY_GOOD    // Uso normal
-  GOOD         // Con algún detalle
-}
-
-// 3. Categorías: American Vintage, Sportswear, Kids, etc.
-model Category {
-  id       String    @id @default(auto()) @map("_id") @db.ObjectId
-  name     String    @unique
-  products Product[]
-}
-
-// 4. Órdenes: El nexo con el cliente y WhatsApp
-model Order {
-  id            String      @id @default(auto()) @map("_id") @db.ObjectId
-  status        OrderStatus @default(PENDING)
-  
-  // Datos para contactar por WhatsApp
-  customerName  String
-  whatsapp      String
-  
-  totalAmount   Float       // Precio final al que se vendió
-  
-  userId        String?     @db.ObjectId
-  user          User?       @relation(fields: [userId], references: [id])
-  
-  productId     String      @db.ObjectId
-  product       Product     @relation(fields: [productId], references: [id])
-  
-  paymentMethod String?     // Personal Pay, Naranja X, Mercado Pago, etc.
-  createdAt     DateTime    @default(now())
+  NEW         // Con etiqueta
+  EXCELLENT   // Como nuevo
+  VERY_GOOD   // Uso normal
+  GOOD        // Con algún detalle
 }
 
 enum OrderStatus {
@@ -87,12 +26,62 @@ enum OrderStatus {
   CANCELLED  // No se concretó
 }
 
+model User {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  email     String   @unique
+  password  String
+  name      String?
+  role      Role     @default(CUSTOMER)
+  orders    Order[]
+  createdAt DateTime @default(now())
+}
+
 model Product {
-  id          Int      @id @default(autoincrement())
-  name        String
-  price       Float
-  category    String
-  image       String?
-  isFeatured  Boolean  @default(false) // Este es el "tilde" del panel
-  position    Int      @default(0)     // Para el orden (1º, 2º, 3º...)
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String?
+  brand       String?   // Ej: Nike, Adidas, Levi's
+  size        String    // Ej: L, 42, XL
+  condition   Condition @default(EXCELLENT)
+  
+  // Precios y Negocio
+  price       Float     // Precio de venta
+  costPrice   Float     // Costo (para tu ganancia)
+  
+  images      String[]  // URLs de las fotos
+  stock       Int       @default(1)
+  isActive    Boolean   @default(true)
+  isFeatured  Boolean   @default(false) // Para el carrusel
+  position    Int       @default(0)     // Orden (1º, 2º...)
+  
+  // Relaciones
+  categoryId  String    @db.ObjectId
+  category    Category  @relation(fields: [categoryId], references: [id])
+  
+  orders      Order[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Category {
+  id       String    @id @default(auto()) @map("_id") @db.ObjectId
+  name     String    @unique
+  products Product[]
+}
+
+model Order {
+  id            String      @id @default(auto()) @map("_id") @db.ObjectId
+  status        OrderStatus @default(PENDING)
+  customerName  String
+  whatsapp      String
+  totalAmount   Float
+  
+  userId        String?     @db.ObjectId
+  user          User?       @relation(fields: [userId], references: [id])
+  
+  productId     String      @db.ObjectId
+  product       Product     @relation(fields: [productId], references: [id])
+  
+  paymentMethod String?     // Personal Pay, Naranja X, etc.
+  createdAt     DateTime    @default(now())
 }
