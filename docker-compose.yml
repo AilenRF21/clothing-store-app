@@ -1,26 +1,27 @@
 services:
-  mongodb:
-    image: mongo:7.0
+  postgres:
+    image: postgres:15-alpine
     container_name: clothing_db
     ports:
-      - 27018:27017 # Acceso desde Windows por el 27018
+      - 5432:5432 # Acceso desde Windows por el 5432
     environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: password123
-      MONGO_INITDB_DATABASE: clothing_db
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: clothing_db
     volumes:
-      - mongo_data:/data/db
+      - postgres_data:/var/lib/postgresql/data
 
   api:
     build: ./backend
     container_name: clothing_api
     environment:
-      # URL de conexión interna para NestJS
-      - MONGO_URL=mongodb://admin:password123@mongodb:27017/clothing_db?authSource=admin
+      # Cambiamos la URL de Mongo por la de Postgres que lee Prisma
+      - DATABASE_URL=postgresql://admin:password123@postgres:5432/clothing_db?schema=public
     ports:
       - 3000:3000
+      - 5555:5555 # Puerto para Prisma Studio
     depends_on:
-      - mongodb
+      - postgres
     volumes:
       - ./backend:/usr/src/app
       - /usr/src/app/node_modules
@@ -37,4 +38,4 @@ services:
       - /usr/src/app/node_modules
 
 volumes:
-  mongo_data:
+  postgres_data:

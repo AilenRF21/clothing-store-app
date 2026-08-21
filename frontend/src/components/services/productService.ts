@@ -1,20 +1,40 @@
-// src/services/productService.ts
+// src/components/services/productService.ts
+
+// 1. Para el Carrusel de la Home (Destacados)
 export const getFeaturedProducts = async () => {
-  // Datos de prueba para ver el carrusel YA MISMO
-  return [
-    {
-      id: "1",
-      name: "Campera Retro 90s",
-      price: 15000,
-      imageUrl: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=500",
-      category: "Vintage"
-    },
-    {
-      id: "2",
-      name: "Jean Oversize",
-      price: 12000,
-      imageUrl: "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=500",
-      category: "Sportswear"
-    }
-  ];
+  try {
+    const response = await fetch('http://localhost:3001/products/featured');
+    if (!response.ok) throw new Error('Error al traer destacados');
+    return await response.json();
+  } catch (error) {
+    console.error("Error en Style K-Us (Featured):", error);
+    return [];
+  }
+};
+
+// 2. Para la Shop (Buscador + Orden + Categoría + Talle)
+export const getProducts = async (
+  search?: string, 
+  sort?: string, 
+  category?: string, 
+  size?: string
+) => {
+  try {
+    const params = new URLSearchParams();
+    
+    // Solo agregamos al URL lo que realmente tenga un valor
+    if (search) params.append("search", search);
+    if (sort) params.append("sort", sort);
+    if (category && category !== "all") params.append("category", category);
+    if (size) params.append("size", size);
+
+    const response = await fetch(`http://localhost:3001/products?${params.toString()}`);
+    
+    if (!response.ok) throw new Error("Error al conectar con el servidor");
+    
+    return await response.json();
+  } catch (error) {
+    console.error("Error en Style K-Us (Search):", error);
+    return [];
+  }
 };

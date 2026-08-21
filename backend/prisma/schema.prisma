@@ -3,31 +3,49 @@ generator client {
 }
 
 datasource db {
-  provider = "mongodb"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
 enum Role {
   ADMIN
+  SELLER
   CUSTOMER
 }
 
 enum Condition {
-  NEW         // Con etiqueta
-  EXCELLENT   // Como nuevo
-  VERY_GOOD   // Uso normal
-  GOOD        // Con algún detalle
+  NEW
+  EXCELLENT
+  VERY_GOOD
+  GOOD
 }
 
 enum OrderStatus {
-  PENDING    // Alguien preguntó por WhatsApp
-  RESERVED   // Lo reservaste mientras esperás el comprobante
-  PAID       // Venta confirmada
-  CANCELLED  // No se concretó
+  PENDING
+  RESERVED
+  PAID
+  CANCELLED
+}
+
+enum PaymentType {
+  CASH
+  TRANSFER
+}
+
+enum FamilyAccount {
+  AYLEN
+  PATRICIA
+  JAVIER
+  MILAGROS
+}
+
+enum ExpenseLevel {
+  DAILY
+  ADMIN
 }
 
 model User {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  id        String   @id @default(uuid())
   email     String   @unique
   password  String
   name      String?
@@ -36,52 +54,135 @@ model User {
   createdAt DateTime @default(now())
 }
 
-model Product {
-  id          String    @id @default(auto()) @map("_id") @db.ObjectId
-  title       String
-  description String?
-  brand       String?   // Ej: Nike, Adidas, Levi's
-  size        String    // Ej: L, 42, XL
-  condition   Condition @default(EXCELLENT)
-  
-  // Precios y Negocio
-  price       Float     // Precio de venta
-  costPrice   Float     // Costo (para tu ganancia)
-  
-  images      String[]  // URLs de las fotos
-  stock       Int       @default(1)
-  isActive    Boolean   @default(true)
-  isFeatured  Boolean   @default(false) // Para el carrusel
-  position    Int       @default(0)     // Orden (1º, 2º...)
-  
-  // Relaciones
-  categoryId  String    @db.ObjectId
-  category    Category  @relation(fields: [categoryId], references: [id])
-  
-  orders      Order[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-}
-
 model Category {
-  id       String    @id @default(auto()) @map("_id") @db.ObjectId
+  id       String    @id @default(uuid())
   name     String    @unique
   products Product[]
 }
 
+model Product {
+  id             String    @id @default(uuid())
+  title          String
+  description    String?
+  brand          String?
+  size           String
+  condition      Condition @default(EXCELLENT)
+  price          Float
+  costPrice      Float
+  images         String[]
+  stock          Int       @default(1)
+  position       Int       @default(0)
+
+  publishedOnWeb Boolean   @default(false)
+  isActive       Boolean   @default(true)
+  isFeatured     Boolean   @default(false)
+
+  categoryId     String?
+  category       Category? @relation(fields: [categoryId], references: [id])
+  batchId        String?
+  batch          Batch?    @relation(fields: [batchId], references: [id])
+
+  orders         Order[]
+  items          SaleItem[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
 model Order {
-  id            String      @id @default(auto()) @map("_id") @db.ObjectId
+  id            String      @id @default(uuid())
   status        OrderStatus @default(PENDING)
   customerName  String
   whatsapp      String
   totalAmount   Float
-  
-  userId        String?     @db.ObjectId
+
+  userId        String?
   user          User?       @relation(fields: [userId], references: [id])
-  
-  productId     String      @db.ObjectId
+
+  productId     String
   product       Product     @relation(fields: [productId], references: [id])
-  
-  paymentMethod String?     // Personal Pay, Naranja X, etc.
+
+  paymentMethod String?
   createdAt     DateTime    @default(now())
+}
+
+model Sale {
+  id                  String         @id @default(uuid())
+  ticketCode          String?        @unique
+
+  sellerName          String
+  soldAt              DateTime       @default(now())
+
+  cashAmount          Float          @default(0.0)
+  transferAmount      Float          @default(0.0)
+  destinationAccount  FamilyAccount?
+
+  comment             String?
+  correctedByAdmin    Boolean        @default(false)
+
+  isCancelled         Boolean        @default(false)
+  cancelledAt         DateTime?
+  cancelReason        String?
+
+  items               SaleItem[]
+}
+
+model SaleItem {
+  id           String   @id @default(uuid())
+
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id])
+  productTitle String
+  finalPrice   Float
+  isReturned   Boolean  @default(false)
+
+  saleId       String
+  sale         Sale     @relation(fields: [saleId], references: [id])
+}
+
+model ExpenseType {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  description String?
+  expenses    Expense[]
+  createdAt   DateTime  @default(now())
+}
+
+
+model Expense {
+  id            String         @id @default(uuid())
+  amount        Float
+  date          DateTime       @default(now())
+
+  expenseTypeId String
+  expenseType   ExpenseType    @relation(fields: [expenseTypeId], references: [id])
+
+  isCashOutflow Boolean        @default(true)
+  fromAccount   FamilyAccount?
+
+  registeredBy  String
+  comment       String?
+
+  createdAt     DateTime       @default(now())
+}
+
+model GlobalConfig {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt
+}
+
+model Batch {
+  id            String    @id @default(uuid())
+  code          String    @unique
+  name          String?
+  quantity      Int
+
+  goodsCost     Float
+  transportCost Float     @default(0.0)
+  otherCosts    Float     @default(0.0)
+
+  entryDate     DateTime  @default(now())
+  products      Product[]
 }

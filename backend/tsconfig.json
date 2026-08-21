@@ -10,6 +10,13 @@
     "sourceMap": true,
     "outDir": "./dist",
     "baseUrl": "./",
+    
+    // --- AGREGÁ ESTAS TRES LÍNEAS ACÁ ABAJO ---
+    "paths": {
+      "@/*": ["src/*"]
+    },
+    // ------------------------------------------
+
     "incremental": true,
     "skipLibCheck": true,
     "strictNullChecks": true,

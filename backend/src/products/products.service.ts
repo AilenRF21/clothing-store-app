@@ -1,53 +1,55 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { Product, ProductDocument } from './schemas/product.schema';
+import { PrismaService } from '../prisma/prisma.service';
+import { CreateProductDto } from './dto/create-product.dto';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class ProductsService {
-  constructor(
-    @InjectModel(Product.name) private productModel: Model<ProductDocument>,
-  ) {}
+  constructor(private prisma: PrismaService) {}
 
-  async create(createProductDto: any): Promise<Product> {
-    const newProduct = new this.productModel(createProductDto);
-    return newProduct.save();
+  async create(createProductDto: CreateProductDto) {
+    return this.prisma.product.create({
+      data: createProductDto as Prisma.ProductUncheckedCreateInput,
+    });
   }
 
-  async findAllAvailable(): Promise<Product[]> {
-    return this.productModel.find({ isActive: true }).exec();
+  async findAllAvailable() {
+    return this.prisma.product.findMany({
+      where: { isActive: true },
+    });
   }
 
-  async markAsSold(id: string): Promise<Product> {
-    const updatedProduct = await this.productModel.findByIdAndUpdate(
-      id,
-      { isActive: false },
-      { new: true },
-    );
-    if (!updatedProduct) throw new NotFoundException('Producto no encontrado');
-    return updatedProduct;
-  }
-
-  async findFeatured(): Promise<Product[]> {
-    return this.productModel.find({ isFeatured: true, isActive: true }).sort({ position: 1 }).exec();
-  }
-
-  // ESTA ES LA VERSIÓN CORREGIDA PARA MONGOOSE:
-  async findAll(search?: string): Promise<Product[]> {
-    if (search) {
-      // Usamos una Expresión Regular para que no importe si es mayúscula o minúscula
-      const searchRegex = new RegExp(search, 'i');
-      
-      return this.productModel.find({
-        isActive: true, // Solo mostramos lo que está disponible
-        $or: [
-          { name: { $regex: searchRegex } },
-          { description: { $regex: searchRegex } },
-          { category: { $regex: searchRegex } },
-        ],
-      }).exec();
+  async markAsSold(id: string) {
+    try {
+      return await this.prisma.product.update({
+        where: { id },
+        data: { isActive: false, stock: 0 },
+      });
+    } catch (error) {
+      throw new NotFoundException('Producto no encontrado');
     }
-    
-    return this.productModel.find({ isActive: true }).exec();
+  }
+
+  async findFeatured() {
+    return this.prisma.product.findMany({
+      where: { isFeatured: true, isActive: true },
+    });
+  }
+
+  async findAll(search?: string) {
+    if (search) {
+      return this.prisma.product.findMany({
+        where: {
+          isActive: true,
+          OR: [
+            { title: { contains: search, mode: 'insensitive' } },
+          ],
+        },
+      });
+    }
+
+    return this.prisma.product.findMany({
+      where: { isActive: true },
+    });
   }
 }

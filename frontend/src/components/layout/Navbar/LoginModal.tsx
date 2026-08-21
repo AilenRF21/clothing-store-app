@@ -1,5 +1,6 @@
 "use client";
-import { X } from "lucide-react";
+import { X, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { useState } from "react";
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -7,85 +8,106 @@ interface LoginModalProps {
 }
 
 export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
+  const [isRegister, setIsRegister] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [isHuman, setIsHuman] = useState(false);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      {/* Fondo con desenfoque suave y menos "pesado" */}
-      <div 
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm" 
-        onClick={onClose} 
-      />
+    <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 md:p-6">
+      {/* Overlay con blur optimizado para mobile */}
+      <div className="absolute inset-0 bg-brand-dark/70 backdrop-blur-sm" onClick={onClose} />
       
-      {/* Caja del Modal Estilo Vintage Patricia */}
-      <div className="relative bg-[#F8F7F4] w-full max-w-md rounded-[40px] p-10 shadow-2xl overflow-hidden border border-white/20">
-        <button 
-          onClick={onClose} 
-          className="absolute right-8 top-8 text-gray-400 hover:text-black transition-colors"
-        >
-          <X size={20} />
+      {/* Contenedor Modal: Ajustamos el ancho y el padding para mobile */}
+      <div className="relative bg-brand-dark w-full max-w-[420px] rounded-[30px] md:rounded-[40px] p-6 md:p-10 shadow-lila-glow border border-white/10 animate-in fade-in zoom-in duration-300 max-h-[90vh] overflow-y-auto custom-scrollbar">
+        
+        {/* Botón de cierre más fácil de tocar en mobile */}
+        <button onClick={onClose} className="absolute right-5 top-5 md:right-8 md:top-8 text-white/30 hover:text-brand-lila p-2">
+          <X size={24} className="md:w-5 md:h-5" />
         </button>
 
-        <div className="text-center mb-10">
-          <h2 className="text-3xl font-black text-black uppercase tracking-tighter leading-none">
-            Bienvenida
+        <div className="text-center mb-6 md:mb-8">
+          {/* Tamaño de fuente fluido: 2xl en móvil, 3xl en desktop */}
+          <h2 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tighter leading-none italic">
+            {isRegister ? "Crear Cuenta" : "Bienvenida"}
           </h2>
-          <p className="text-[10px] text-[#9B9AD1] font-bold tracking-[0.3em] uppercase mt-2">
-            Style K-US
-          </p>
+          <p className="text-[8px] md:text-[10px] text-brand-lila font-bold tracking-[0.2em] md:tracking-[0.3em] uppercase mt-2">Style K-Us</p>
         </div>
 
-        <form className="space-y-4">
+        <form className="space-y-3 md:space-y-4" onSubmit={(e) => e.preventDefault()}>
+          {isRegister && (
+            <input 
+              type="text" 
+              placeholder="NOMBRE COMPLETO" 
+              className="w-full bg-brand-dark-soft border border-white/5 rounded-xl md:rounded-2xl px-5 py-3 md:px-6 md:py-4 text-[9px] md:text-[10px] font-bold tracking-widest outline-none text-white focus:border-brand-lila transition-all" 
+            />
+          )}
+
           <input 
             type="email" 
             placeholder="EMAIL" 
-            className="w-full bg-white border border-gray-100 rounded-2xl px-6 py-4 text-xs outline-none text-black focus:border-[#C7B9E5] transition-all" 
-          />
-          <input 
-            type="password" 
-            placeholder="CONTRASEÑA" 
-            className="w-full bg-white border border-gray-100 rounded-2xl px-6 py-4 text-xs outline-none text-black focus:border-[#C7B9E5] transition-all" 
+            className="w-full bg-brand-dark-soft border border-white/5 rounded-xl md:rounded-2xl px-5 py-3 md:px-6 md:py-4 text-[9px] md:text-[10px] font-bold tracking-widest outline-none text-white focus:border-brand-lila transition-all" 
           />
           
-          <button 
-            type="submit"
-            className="w-full bg-black text-white py-5 rounded-2xl font-bold uppercase text-[10px] tracking-[0.2em] hover:bg-[#9B9AD1] transition-all shadow-xl mt-2"
+          <div className="relative">
+            <input 
+              type={showPassword ? "text" : "password"} 
+              placeholder="CONTRASEÑA" 
+              className="w-full bg-brand-dark-soft border border-white/5 rounded-xl md:rounded-2xl px-5 py-3 md:px-6 md:py-4 text-[9px] md:text-[10px] font-bold tracking-widest outline-none text-white focus:border-brand-lila transition-all" 
+            />
+            <button 
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-4 md:right-6 top-1/2 -translate-y-1/2 text-white/20 hover:text-brand-lila"
+            >
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </div>
+
+          <div 
+            onClick={() => setIsHuman(!isHuman)}
+            className="flex items-center gap-3 p-3 md:p-4 bg-white/5 rounded-xl md:rounded-2xl border border-white/5 cursor-pointer"
           >
-            Entrar a mi cuenta
+            <div className={`w-4 h-4 rounded border flex items-center justify-center transition-all ${isHuman ? 'bg-brand-lila border-brand-lila' : 'border-white/20'}`}>
+              {isHuman && <ShieldCheck size={12} className="text-brand-dark" />}
+            </div>
+            <span className="text-[7px] md:text-[8px] text-white/50 font-bold uppercase tracking-widest">Confirmar identidad</span>
+          </div>
+          
+          <button 
+            disabled={!isHuman}
+            className="w-full bg-brand-lila text-brand-dark py-4 md:py-5 rounded-xl md:rounded-2xl font-black uppercase text-[9px] md:text-[10px] tracking-[0.15em] md:tracking-[0.2em] active:scale-95 transition-all shadow-lila-glow mt-1 disabled:opacity-30"
+          >
+            {isRegister ? "Registrarme" : "Entrar"}
           </button>
         </form>
-        
-        {/* --- OPCIONES ADICIONALES --- */}
-        <div className="mt-8 space-y-4">
-          <div className="flex justify-between px-2">
-            <button className="text-[9px] text-gray-400 font-bold uppercase tracking-widest hover:text-[#C7B9E5] transition-colors">
-              ¿Olvidaste la clave?
-            </button>
-            <button  className="text-[9px]  text-gray-400 font-bold uppercase tracking-widest hover:text-[#C7B9E5] transition-colors">
-              Crear cuenta
-            </button>
-          </div>
 
-          <div className="relative flex items-center py-2">
-            <div className="flex-grow border-t border-gray-100"></div>
-            <span className="flex-shrink mx-4 text-gray-300 text-[9px] font-bold uppercase tracking-widest">O</span>
-            <div className="flex-grow border-t border-gray-100"></div>
-          </div>
-
-          {/* Botón de Google */}
-          <button 
-            type="button"
-            className="w-full flex items-center justify-center gap-3 bg-white border border-gray-100 text-black py-4 rounded-2xl font-bold text-[10px] uppercase tracking-widest hover:bg-gray-50 transition-all"
-          >
-            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/smartlock/google.svg" className="w-4 h-4" alt="Google" />
-            Ingresar con Google
-          </button>
+        <div className="flex items-center gap-3 my-5 md:my-6">
+          <div className="h-[1px] bg-white/5 flex-1"></div>
+          <span className="text-[7px] md:text-[8px] font-black text-white/20 uppercase tracking-widest whitespace-nowrap">O continúa con</span>
+          <div className="h-[1px] bg-white/5 flex-1"></div>
         </div>
 
-        {/* --- VERIFICACIÓN DE HUMANO (SIMULADA) --- */}
-        <p className="text-center text-[8px] text-gray-300 uppercase mt-8 tracking-widest">
-          Protegido por verificación de seguridad
-        </p>
+        <button className="w-full bg-white text-brand-dark py-3 md:py-4 rounded-xl md:rounded-2xl font-black uppercase text-[9px] md:text-[10px] tracking-[0.15em] md:tracking-[0.2em] flex items-center justify-center gap-2 hover:bg-brand-lila-light transition-all shadow-md">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" className="w-4 h-4" alt="Google" />
+          Google
+        </button>
+
+        {/* --- SECCIÓN REGÍSTRATE (Responsive y más grande como pediste) --- */}
+        <div className="text-center mt-8 md:mt-10">
+          <p className="text-[10px] md:text-[11px] font-black tracking-[0.1em] md:tracking-[0.15em] uppercase flex flex-col gap-1 md:gap-2">
+            <span className="text-white/30">
+              {isRegister ? "¿YA TIENES CUENTA?" : "¿AÚN NO TIENES CUENTA?"}
+            </span>
+            <button 
+              onClick={() => setIsRegister(!isRegister)}
+              className="text-brand-lila hover:text-brand-lila-light transition-colors border-b-2 border-brand-lila/20 hover:border-brand-lila pb-1 text-[12px] md:text-[13px] tracking-[0.15em] md:tracking-[0.2em] self-center"
+            >
+              {isRegister ? "INICIA SESIÓN AQUÍ" : "REGÍSTRATE AHORA"}
+            </button>
+          </p>
+        </div>
       </div>
     </div>
   );
