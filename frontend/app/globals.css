@@ -24,3 +24,24 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #ticket-print-section,
+  #ticket-print-section * {
+    visibility: visible;
+  }
+
+  #ticket-print-section {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 58mm;
+    margin: 0;
+    padding: 0;
+  }
+}
